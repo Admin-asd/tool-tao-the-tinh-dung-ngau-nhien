@@ -1,0 +1,511 @@
+<!doctype html>
+<!-- Vị trí file: wp-content/gb-tools/generators/cong-cu-tao-the-tin-dung-ngau-nhien.html -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ tạo thẻ tín dụng ngẫu nhiên (Luhn) cho thử nghiệm phần mềm</title>
+<meta name="description" content="Tạo số thẻ tín dụng thử nghiệm hợp lệ thuật toán Luhn (Visa, Mastercard, Amex, Discover, JCB, Diners Club), kèm ngày hết hạn, CVV, tạo hàng loạt tới 100 thẻ và xuất CSV/JSON.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #fdca1e; --color-primary-hover: #e8b008; --color-primary-soft: #fffbeb;
+    --color-primary-ink: #9c6406; --color-ink: #0f172a; --color-neutral: #e2e8f0;
+  }
+</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+<main class="mx-auto max-w-4xl p-4 sm:p-6 space-y-6">
+
+  <!-- 1. CÀI ĐẶT NHANH & CẢNH BÁO THỬ NGHIỆM -->
+  <div class="space-y-4">
+    <div class="rounded-2xl border border-dashed border-amber-300 bg-primary-soft/60 p-4 sm:p-5 space-y-3">
+      <div class="text-xs sm:text-sm font-bold text-primary-ink">Cài đặt nhanh:</div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="quickPreset('visa_one')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#128179; Thẻ Visa đơn
+        </button>
+        <button type="button" onclick="quickPreset('mc_one')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#127744; Thẻ Mastercard đơn
+        </button>
+        <button type="button" onclick="quickPreset('rand_five')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#11042; 5 Thẻ ngẫu nhiên
+        </button>
+        <button type="button" onclick="quickPreset('batch_twenty')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#9638; Hàng loạt (20 Thẻ)
+        </button>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-amber-300 bg-primary-soft p-4 flex items-start gap-3 text-xs sm:text-sm text-primary-ink leading-relaxed">
+      <span class="text-base shrink-0 mt-0.5">&#9888;</span>
+      <div>
+        <strong>Chỉ dành cho thử nghiệm:</strong> Đây là những số giả vượt qua xác thực Luhn. Chúng không thể được sử dụng cho các giao dịch mua hàng thực tế và chỉ dành cho mục đích thử nghiệm phần mềm.
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FORM TÙY CHỌN TẠO THẺ -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1.5">
+        <label for="brandSelect" class="block text-xs font-bold text-ink">Loại thẻ</label>
+        <select id="brandSelect" class="w-full rounded-xl border-2 border-primary bg-white px-3.5 py-3 text-sm font-semibold text-ink outline-none cursor-pointer">
+          <option value="random" selected>Ngẫu nhiên (Tất cả các loại)</option>
+          <option value="visa">Visa</option>
+          <option value="mastercard">Mastercard</option>
+          <option value="amex">American Express</option>
+          <option value="discover">Discover</option>
+          <option value="jcb">JCB</option>
+          <option value="diners">Diners Club</option>
+        </select>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="countSelect" class="block text-xs font-bold text-ink">Số lượng</label>
+        <select id="countSelect" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-3 text-sm font-semibold text-ink outline-none cursor-pointer">
+          <option value="1" selected>1 thẻ</option>
+          <option value="2">2 thẻ</option>
+          <option value="3">3 thẻ</option>
+          <option value="4">4 thẻ</option>
+          <option value="5">5 thẻ</option>
+          <option value="6">6 thẻ</option>
+          <option value="7">7 thẻ</option>
+          <option value="8">8 thẻ</option>
+          <option value="9">9 thẻ</option>
+          <option value="10">10 thẻ</option>
+          <option value="15">15 thẻ</option>
+          <option value="20">20 thẻ</option>
+          <option value="25">25 thẻ</option>
+          <option value="30">30 thẻ</option>
+          <option value="50">50 thẻ</option>
+          <option value="100">100 thẻ</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-emerald-300 bg-emerald-50/60 px-4 py-3 flex items-center gap-2.5">
+      <input type="checkbox" id="includeExpCvvChk" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+      <label for="includeExpCvvChk" class="text-xs sm:text-sm font-bold text-emerald-900 cursor-pointer select-none">
+        Bao gồm ngày hết hạn và CVV
+      </label>
+    </div>
+
+    <button type="button" onclick="generateCards()" class="w-full min-h-12 rounded-xl bg-primary hover:bg-primary-hover px-6 font-bold text-sm text-ink shadow-xs cursor-pointer transition-colors flex items-center justify-center gap-2">
+      <span>&#128179;</span>
+      <span>Tạo số thẻ tín dụng</span>
+    </button>
+
+  </div>
+
+  <!-- 3. KẾT QUẢ THẺ ĐÃ TẠO -->
+  <div id="cardsResultSection" class="space-y-6">
+
+    <!-- Khung thẻ nổi bật (thẻ đầu tiên) -->
+    <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 font-bold text-sm sm:text-base text-ink">
+          <span id="featuredBrandBadge" class="rounded-full bg-primary-soft border border-amber-300 px-3 py-1 text-xs font-bold text-primary-ink">VISA</span>
+          <span id="featuredLuhnStatus" class="text-xs font-mono text-emerald-700 font-semibold">&#10003; Luhn hợp lệ</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyFeaturedCard()" class="rounded-xl border border-neutral bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-ink cursor-pointer transition-colors flex items-center gap-1.5">
+            <span>&#128203;</span>
+            <span id="copySingleBtnLabel">Sao chép</span>
+          </button>
+          <button type="button" onclick="copyAllCards()" class="rounded-xl border border-neutral bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-ink cursor-pointer transition-colors flex items-center gap-1.5">
+            <span>&#128209;</span>
+            <span id="copyAllBtnLabel">Tất cả</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thẻ tín dụng trực quan -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <div id="visualCardBox" class="md:col-span-8 rounded-2xl bg-slate-900 text-white p-6 shadow-md flex flex-col justify-between min-h-[205px] transition-colors">
+          <div class="flex items-center justify-between">
+            <div class="w-11 h-8 rounded-md bg-primary border border-amber-400 grid grid-cols-2 grid-rows-2 p-1 gap-0.5">
+              <span class="border-r border-b border-amber-700/40"></span>
+              <span class="border-b border-amber-700/40"></span>
+              <span class="border-r border-amber-700/40"></span>
+              <span></span>
+            </div>
+            <div id="cardNetworkLogo" class="text-xl sm:text-2xl font-bold tracking-wider uppercase text-primary">
+              VISA
+            </div>
+          </div>
+
+          <div id="cardNumberDisplay" class="font-mono text-xl sm:text-2xl tracking-[0.18em] my-5 break-all">
+            4696 0946 1944 5111
+          </div>
+
+          <div class="flex items-end justify-between text-xs">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-300">CHỦ THẺ</div>
+              <div class="font-mono font-bold tracking-wider text-sm mt-0.5">TEST USER</div>
+            </div>
+            <div id="cardExpiryBlock" class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300">CÓ HIỆU LỰC ĐẾN</div>
+              <div id="cardExpiryDisplay" class="font-mono font-bold tracking-wider text-sm mt-0.5">03/31</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khối CVV (mặt sau) -->
+        <div id="cardCvvBox" class="md:col-span-4 rounded-2xl border border-neutral bg-slate-50 p-5 flex items-center justify-between md:flex-col md:justify-center md:text-center min-h-[120px] md:min-h-[205px] gap-3">
+          <div class="text-xs font-bold text-slate-600 leading-snug">
+            CVV<br>(mặt sau):
+          </div>
+          <div id="cardCvvDisplay" class="font-mono text-2xl sm:text-3xl font-bold tracking-widest text-ink">
+            233
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danh sách nhiều thẻ & Xuất CSV / JSON -->
+    <div id="batchListSection" class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="font-bold text-sm sm:text-base text-ink">
+          Danh sách thẻ đã tạo (<span id="generatedCountLabel" class="font-mono text-primary-ink">1</span>)
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportCsv()" class="rounded-xl border border-neutral bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-ink cursor-pointer transition-colors">
+            &darr; Xuất CSV
+          </button>
+          <button type="button" onclick="exportJson()" class="rounded-xl border border-neutral bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-ink cursor-pointer transition-colors">
+            &darr; Xuất JSON
+          </button>
+        </div>
+      </div>
+
+      <div id="cardsTableWrap" class="overflow-x-auto rounded-2xl border border-neutral">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-primary text-ink font-bold">
+              <th class="py-3 px-3.5">#</th>
+              <th class="py-3 px-3.5">Mạng thẻ</th>
+              <th class="py-3 px-3.5">Số thẻ (Luhn)</th>
+              <th class="py-3 px-3.5">Hạn dùng</th>
+              <th class="py-3 px-3.5">CVV</th>
+              <th class="py-3 px-3.5 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="cardsTableBody" class="divide-y divide-neutral bg-white font-mono">
+            <!-- Render JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  const CARD_NETWORKS = {
+    visa: {
+      name: 'Visa',
+      short: 'VISA',
+      length: 16,
+      cvvLength: 3,
+      prefixes: ['4532', '4556', '4916', '4539', '4716', '4485'],
+      cardBg: 'bg-blue-800'
+    },
+    mastercard: {
+      name: 'Mastercard',
+      short: 'MASTERCARD',
+      length: 16,
+      cvvLength: 3,
+      prefixes: ['51', '52', '53', '54', '55', '2221', '2345', '2720'],
+      cardBg: 'bg-slate-900'
+    },
+    amex: {
+      name: 'American Express',
+      short: 'AMEX',
+      length: 15,
+      cvvLength: 4,
+      prefixes: ['34', '37'],
+      cardBg: 'bg-emerald-900'
+    },
+    discover: {
+      name: 'Discover',
+      short: 'DISCOVER',
+      length: 16,
+      cvvLength: 3,
+      prefixes: ['6011', '644', '645', '65'],
+      cardBg: 'bg-amber-900'
+    },
+    jcb: {
+      name: 'JCB',
+      short: 'JCB',
+      length: 16,
+      cvvLength: 3,
+      prefixes: ['3528', '3530', '3560', '3589'],
+      cardBg: 'bg-indigo-900'
+    },
+    diners: {
+      name: 'Diners Club',
+      short: 'DINERS CLUB',
+      length: 16,
+      cvvLength: 3,
+      prefixes: ['36', '300', '301', '305'],
+      cardBg: 'bg-zinc-800'
+    }
+  };
+
+  let generatedCards = [];
+  let selectedCardIndex = 0;
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pickRandom(arr) {
+    return arr[randomInt(0, arr.length - 1)];
+  }
+
+  // Tính chữ số kiểm tra cuối cùng để chuỗi số vượt qua thuật toán Luhn (mod 10)
+  function computeLuhnCheckDigit(digitsWithoutCheck) {
+    const digits = digitsWithoutCheck.split('').map(Number);
+    let sum = 0;
+    // Khi thêm 1 chữ số kiểm tra ở cuối, vị trí nhân đôi tính từ phải sang trái bắt đầu ở chữ số cuối cùng hiện tại
+    let doubleNext = true;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let d = digits[i];
+      if (doubleNext) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+      doubleNext = !doubleNext;
+    }
+    return ((10 - (sum % 10)) % 10).toString();
+  }
+
+  function isValidLuhn(numStr) {
+    const digits = numStr.replace(/\D/g, '').split('').map(Number);
+    if (digits.length < 2) return false;
+    let sum = 0;
+    let alt = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let d = digits[i];
+      if (alt) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+      alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+
+  function formatCardNumber(numStr, brandKey) {
+    const clean = numStr.replace(/\D/g, '');
+    if (brandKey === 'amex') {
+      // 4-6-5 cho American Express (15 chữ số)
+      return `${clean.slice(0, 4)} ${clean.slice(4, 10)} ${clean.slice(10, 15)}`.trim();
+    }
+    return clean.match(/.{1,4}/g)?.join(' ') || clean;
+  }
+
+  function generateSingleCard(brandChoice, includeExpCvv) {
+    const keys = Object.keys(CARD_NETWORKS);
+    const brandKey = brandChoice === 'random' ? pickRandom(keys) : (CARD_NETWORKS[brandChoice] ? brandChoice : 'visa');
+    const net = CARD_NETWORKS[brandKey];
+    const prefix = pickRandom(net.prefixes);
+
+    let body = prefix;
+    while (body.length < net.length - 1) {
+      body += randomInt(0, 9).toString();
+    }
+    const checkDigit = computeLuhnCheckDigit(body);
+    const number = body + checkDigit;
+
+    const month = String(randomInt(1, 12)).padStart(2, '0');
+    const year = String(randomInt(27, 32));
+    const expiry = includeExpCvv ? `${month}/${year}` : '';
+
+    let cvv = '';
+    if (includeExpCvv) {
+      for (let i = 0; i < net.cvvLength; i++) {
+        cvv += randomInt(0, 9).toString();
+      }
+    }
+
+    return {
+      brandKey,
+      brandName: net.name,
+      shortName: net.short,
+      number,
+      formattedNumber: formatCardNumber(number, brandKey),
+      expiry,
+      cvv,
+      holder: 'TEST USER',
+      luhnValid: isValidLuhn(number)
+    };
+  }
+
+  function generateCards() {
+    const brandChoice = document.getElementById('brandSelect').value;
+    const count = Math.min(100, Math.max(1, parseInt(document.getElementById('countSelect').value, 10) || 1));
+    const includeExpCvv = document.getElementById('includeExpCvvChk').checked;
+
+    generatedCards = [];
+    for (let i = 0; i < count; i++) {
+      generatedCards.push(generateSingleCard(brandChoice, includeExpCvv));
+    }
+    selectedCardIndex = 0;
+    renderCardsUI();
+  }
+
+  function quickPreset(presetKey) {
+    const brandSel = document.getElementById('brandSelect');
+    const countSel = document.getElementById('countSelect');
+    const expCvvChk = document.getElementById('includeExpCvvChk');
+    expCvvChk.checked = true;
+
+    if (presetKey === 'visa_one') {
+      brandSel.value = 'visa';
+      countSel.value = '1';
+    } else if (presetKey === 'mc_one') {
+      brandSel.value = 'mastercard';
+      countSel.value = '1';
+    } else if (presetKey === 'rand_five') {
+      brandSel.value = 'random';
+      countSel.value = '5';
+    } else if (presetKey === 'batch_twenty') {
+      brandSel.value = 'random';
+      countSel.value = '20';
+    }
+    generateCards();
+  }
+
+  function selectCard(idx) {
+    if (idx >= 0 && idx < generatedCards.length) {
+      selectedCardIndex = idx;
+      renderFeaturedCard();
+    }
+  }
+
+  function renderFeaturedCard() {
+    const card = generatedCards[selectedCardIndex] || generatedCards[0];
+    if (!card) return;
+    const net = CARD_NETWORKS[card.brandKey] || CARD_NETWORKS.visa;
+
+    document.getElementById('featuredBrandBadge').textContent = card.shortName;
+    document.getElementById('featuredLuhnStatus').innerHTML = card.luhnValid ? '&#10003; Luhn hợp lệ' : '&#10007; Lỗi';
+
+    const box = document.getElementById('visualCardBox');
+    box.className = `md:col-span-8 rounded-2xl ${net.cardBg} text-white p-6 shadow-md flex flex-col justify-between min-h-[205px] transition-colors`;
+
+    document.getElementById('cardNetworkLogo').textContent = card.shortName;
+    document.getElementById('cardNumberDisplay').textContent = card.formattedNumber;
+
+    const expBlock = document.getElementById('cardExpiryBlock');
+    const cvvBox = document.getElementById('cardCvvBox');
+    if (card.expiry || card.cvv) {
+      expBlock.classList.remove('hidden');
+      cvvBox.classList.remove('hidden');
+      document.getElementById('cardExpiryDisplay').textContent = card.expiry || '—';
+      document.getElementById('cardCvvDisplay').textContent = card.cvv || '—';
+    } else {
+      expBlock.classList.add('hidden');
+      cvvBox.classList.add('hidden');
+    }
+  }
+
+  function renderCardsUI() {
+    renderFeaturedCard();
+    document.getElementById('generatedCountLabel').textContent = `${generatedCards.length}`;
+
+    document.getElementById('cardsTableBody').innerHTML = generatedCards.map((c, i) => `
+      <tr onclick="selectCard(${i})" class="${i === selectedCardIndex ? 'bg-primary-soft/80 font-semibold' : 'hover:bg-slate-50'} cursor-pointer">
+        <td class="py-2.5 px-3.5 text-slate-500">${i + 1}</td>
+        <td class="py-2.5 px-3.5 font-sans font-bold text-ink">${c.brandName}</td>
+        <td class="py-2.5 px-3.5 text-ink">${c.formattedNumber}</td>
+        <td class="py-2.5 px-3.5 text-slate-600">${c.expiry || '—'}</td>
+        <td class="py-2.5 px-3.5 text-slate-600">${c.cvv || '—'}</td>
+        <td class="py-2.5 px-3.5 text-right font-sans" onclick="event.stopPropagation()">
+          <button type="button" onclick="copyTextToClipboard('${c.number}', this)" class="rounded-lg border border-neutral bg-white hover:bg-primary-soft px-2.5 py-1 text-xs font-bold text-ink cursor-pointer">
+            Sao chép
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function copyTextToClipboard(text, btnEl) {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    if (btnEl) {
+      const oldHtml = btnEl.innerHTML;
+      btnEl.innerHTML = '&#10003; Đã chép';
+      setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1200);
+    }
+  }
+
+  function copyFeaturedCard() {
+    const card = generatedCards[selectedCardIndex] || generatedCards[0];
+    if (!card) return;
+    const parts = [card.number];
+    if (card.expiry) parts.push(`EXP: ${card.expiry}`);
+    if (card.cvv) parts.push(`CVV: ${card.cvv}`);
+    copyTextToClipboard(parts.join(' | '), document.getElementById('copySingleBtnLabel'));
+  }
+
+  function copyAllCards() {
+    if (!generatedCards.length) return;
+    const lines = generatedCards.map(c => {
+      const parts = [c.number];
+      if (c.expiry) parts.push(c.expiry);
+      if (c.cvv) parts.push(c.cvv);
+      return parts.join(' | ');
+    });
+    copyTextToClipboard(lines.join('\n'), document.getElementById('copyAllBtnLabel'));
+  }
+
+  function downloadFile(filename, mimeType, content) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportCsv() {
+    if (!generatedCards.length) return;
+    const header = 'brand,card_number,expiry,cvv,holder,luhn_valid';
+    const rows = generatedCards.map(c =>
+      `"${c.brandName}","${c.number}","${c.expiry}","${c.cvv}","${c.holder}",${c.luhnValid}`
+    );
+    downloadFile('the-tin-dung-thu-nghiem.csv', 'text/csv;charset=utf-8;', [header, ...rows].join('\n'));
+  }
+
+  function exportJson() {
+    if (!generatedCards.length) return;
+    const payload = generatedCards.map(c => ({
+      brand: c.brandName,
+      card_number: c.number,
+      expiry: c.expiry || null,
+      cvv: c.cvv || null,
+      holder: c.holder,
+      luhn_valid: c.luhnValid,
+      disclaimer: 'TEST_DATA_ONLY'
+    }));
+    downloadFile('the-tin-dung-thu-nghiem.json', 'application/json;charset=utf-8;', JSON.stringify(payload, null, 2));
+  }
+
+  // Tạo 1 thẻ Visa mặc định khi mở trang
+  generateCards();
+</script>
+</body>
+</html>
